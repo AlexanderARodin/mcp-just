@@ -8,6 +8,10 @@
 
 # # # # # # # # # # # # # # # # # # # # #
 
+@build-all:
+	cargo build
+	cargo build --release
+
 @allin-tests:
 	cargo test --workspace
 

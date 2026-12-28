@@ -19,6 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         lg.set_file_mode(&log_path())?;
     }
 
+    log_paths(cli.justfile.as_deref());
+
     info!("\n.\n----->\n############");
     {
         // Cli -> mcp_just_core::Config: plain copy for now (we will improve it later).
@@ -29,6 +31,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     info!("############\n<-----\n.\n ");
     Ok(())
+}
+
+//  //  //  //  //  //  //  //
+/// One startup log block showing every directory that can affect justfile lookup
+/// and recipe execution. Log-only: the configured path is never rewritten.
+fn log_paths(justfile: Option<&std::path::Path>) {
+    let cwd = std::env::current_dir();
+    let cwd_text = cwd
+        .as_deref()
+        .map(|p| p.display().to_string())
+        .unwrap_or_else(|e| format!("<unavailable: {e}>"));
+    let text = match justfile {
+        None => format!(
+            "startup paths:\n  cwd (project): {cwd_text}\n  justfile: <none> (serving zero tools)"
+        ),
+        Some(given) => {
+            let joined = if given.is_absolute() {
+                given.to_path_buf()
+            } else {
+                cwd.as_deref()
+                    .map(|c| c.join(given))
+                    .unwrap_or_else(|_| given.to_path_buf())
+            };
+            let resolved = std::fs::canonicalize(&joined)
+                .map(|p| p.display().to_string())
+                .unwrap_or_else(|_| format!("{} (not resolvable)", joined.display()));
+            let dir = joined
+                .parent()
+                .map(|p| p.display().to_string())
+                .unwrap_or_else(|| ".".to_string());
+            format!(
+                "startup paths:\n  cwd (project): {cwd_text}\n  justfile (given): {}\n  justfile (resolved): {resolved}\n  justfile dir: {dir} (recipe cwd unless justfile sets `set no-cd := true`)",
+                given.display()
+            )
+        }
+    };
+    info!("{text}");
 }
 
 //  //  //  //  //  //  //  //
