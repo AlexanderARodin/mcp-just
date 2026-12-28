@@ -17,8 +17,8 @@ fn recipes_demo_justfile() {
     assert_eq!(recipes[1].description, "Print 123");
     assert_eq!(recipes[2].description, "Invoke private");
     assert_eq!(recipes[3].description, "Print variadic");
-    // private helper `_priv_recepy` must not be exposed
-    assert!(!names.contains(&"_priv_recepy"));
+    // private helper `_priv_recipy` must not be exposed
+    assert!(!names.contains(&"_priv_recipy"));
 }
 
 #[test]

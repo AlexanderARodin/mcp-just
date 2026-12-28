@@ -1,8 +1,3 @@
-# normally has to be TRUE
-set no-cd := true
-
-# ------------------------------------------------------------------------------
-
 # Print 123
 @demo-echo:
 	echo '123'
@@ -16,8 +11,8 @@ set no-cd := true
 	echo "{{params}}"
 
 # Invoke private
-@demo-private: _priv_recepy
+@demo-private: _priv_recipy
 
 # private
-@_priv_recepy:
+@_priv_recipy:
 	echo 'inside private'

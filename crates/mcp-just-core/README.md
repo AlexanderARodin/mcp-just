@@ -30,7 +30,7 @@ The strings are handed verbatim to `just -f <file> -- <recipe> <args...>`; `just
 
 ```rust
 // stdout must stay protocol-only: init your logger elsewhere first
-let cfg = mcp_just_core::Config { justfile: Some(std::path::PathBuf::from("crates/just-runner/assets/demo-tools.just")), auto_check: false };
+let cfg = mcp_just_core::Config { justfile: Some(std::path::PathBuf::from("crates/just-runner/assets/demo-tools.just")) };
 mcp_just_core::run(&cfg)?;
 ```
 

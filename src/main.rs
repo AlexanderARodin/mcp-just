@@ -21,15 +21,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     info!("\n.\n----->\n############");
     {
-        match &cli.justfile {
-            Some(path) => info!("justfile: {}", path.display()),
-            None => warn!("no --justfile given: serving zero tools"),
-        }
-
         // Cli -> mcp_just_core::Config: plain copy for now (we will improve it later).
         let cfg = mcp_just_core::Config {
             justfile: cli.justfile.clone(),
-            auto_check: cli.auto_check,
         };
         mcp_just_core::run(&cfg)?;
     }

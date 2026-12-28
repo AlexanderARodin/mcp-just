@@ -11,8 +11,4 @@ pub struct CliArgs {
     /// Enable debug output
     #[arg(long, default_value_t = false)]
     pub debug: bool,
-
-    /// Enable tools/list checking on every call
-    #[arg(long, default_value_t = true)]
-    pub auto_check: bool,
 }

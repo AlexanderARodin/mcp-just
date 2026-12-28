@@ -20,7 +20,7 @@ host := `hostname -s`
 user := `id -un`
 
 # Full sync with remote repo
-@sync: _pre_sync _commitall _pull _push
+@sync: _pre_sync commitall _pull _push
 	# TODO: upgrade version
 	#echo '<-- (\{\{recipe_name()\}\})'
 @_pre_sync:
@@ -35,7 +35,7 @@ user := `id -un`
     echo '--> PUSH to GitHub..'
     git push
 # Commit staged changes if index is not empty
-@_commitall: _addall
+@commitall: _addall
     echo '--> COMMIT if differs..'
     if ! git diff --cached --quiet; then \
         git commit \

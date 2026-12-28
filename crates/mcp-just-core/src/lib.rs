@@ -49,21 +49,13 @@ mod tests {
             &info(),
             &Config {
                 justfile: Some(jf().to_path_buf()),
-                auto_check: false,
             },
         )
     }
 
     /// Dispatch with no justfile attached: must behave like an empty justfile.
     fn dispatch_no_jf(req: &Value) -> Option<Value> {
-        handle(
-            req,
-            &ServerInfo::new(None),
-            &Config {
-                justfile: None,
-                auto_check: false,
-            },
-        )
+        handle(req, &ServerInfo::new(None), &Config { justfile: None })
     }
 
     fn req(method: &str, id: Option<Value>) -> Value {
@@ -270,7 +262,6 @@ mod tests {
         fs::copy(jf(), &path).unwrap();
         let cfg = Config {
             justfile: Some(path.clone()),
-            auto_check: false,
         };
 
         let list_names = || -> Vec<String> {

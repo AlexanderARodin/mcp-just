@@ -4,7 +4,7 @@ Small MCP stdio server that exposes the recipes of a [`just`](https://github.com
 
 ## Status
 
-Alpha, and deliberately **straightforward, thin, synchronous and primitive**: no async runtime, no protocol crates, one thread, one `just` process per request, no caching. The whole MCP flow stays readable end to end — that is the point of this project.
+Alpha, and deliberately **straightforward, thin, synchronous and primitive**: no async runtime, no protocol crates, one thread, one `just` process per request, no caching. The release build is a single stripped binary of roughly 0.8 MB (LTO, `strip = true`). The whole MCP flow stays readable end to end — that is the point of this project.
 
 For production use, prefer maintained, fuller implementations: [`rmcp`](https://github.com/modelcontextprotocol/rust-sdk) (the official Rust SDK) or a broader justfile server such as [`just-mcp`](https://github.com/PromptExecution/just-mcp). Come back here when you want to understand the protocol rather than delegate it.
 
@@ -15,6 +15,7 @@ For production use, prefer maintained, fuller implementations: [`rmcp`](https://
 - `crates/just-runner/` — local crate wrapping the `just` command (list recipes, run them); also ships the demo justfile
 - `crates/just-runner/assets/demo-tools.just` — tiny example justfile used by tests and examples
 - `assets/explore.just` — read-only project exploration toolkit
+- `assets/cargo.just` — non-destructive Cargo checks and builds
 
 ## Requirements
 
@@ -35,8 +36,6 @@ Options (translated into `mcp_just_core::Config` in `main`):
 
 Logs go to `<binary-dir>/<binary-stem>.log`, never stdout. Stdout carries only MCP messages.
 
-`cargo build --release` produces a stripped binary of roughly 0.8 MB (LTO, single codegen unit, `strip = true` via `[profile.release]`).
-
 ## Deploying a justfile with an MCP host
 
 The server exposes whatever justfile you point it at — `assets/explore.just` below, or your own. Three things to know:
@@ -51,6 +50,10 @@ The server exposes whatever justfile you point it at — `assets/explore.just` b
 ### assets/explore.just
 
 Read-only exploration toolkit intended for small LLMs: `tree`, `find`, `grep`, `read`, `tail`, `git-status`. It guards paths itself (private recipes `_num`, `_deny_secret`, `_check_dir`) because every exposed recipe is callable by the model: credential-looking files are refused, numeric parameters validated, `grep` skips secret files. Copy it next to the binary and serve it, or use it as a starting point for your own toolset.
+
+### assets/cargo.just
+
+Non-destructive Cargo checks and builds: `check`, `fmt-check` (never rewrites files), `clippy`, `test`, `verify` (all checks in order), `build`, `release`. Served as `mcp-just [cargo]`; runs against the host's project cwd thanks to `set no-cd := true`.
 
 ## How it works
 
