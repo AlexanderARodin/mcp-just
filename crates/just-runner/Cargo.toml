@@ -1,0 +1,12 @@
+[package]
+name = "just-runner"
+version = "0.1.0"
+edition = "2024"
+description = "Minimal wrapper around the `just` command: list recipes and run them with positional arguments"
+license = "MIT"
+
+[dependencies]
+log = "0.4"
+
+[dev-dependencies]
+raalog = { git = "https://github.com/AlexanderARodin/raalog.git", branch = "main" }

@@ -1,0 +1,9 @@
+[package]
+name = "mcp-just-core"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+just-runner = { path = "../just-runner" }
+log = "0.4"
+serde_json = "1"

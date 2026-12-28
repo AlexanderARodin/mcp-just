@@ -1,0 +1,13 @@
+[workspace]
+members = ["crates/mcp-just-core", "crates/just-runner"]
+resolver = "3"
+
+[package]
+name = "mcp-just"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+raalog = { git = "https://github.com/AlexanderARodin/raalog.git", branch = "main" }
+clap = { version = "4", features = ["derive"] }
+mcp-just-core = { path = "crates/mcp-just-core" }

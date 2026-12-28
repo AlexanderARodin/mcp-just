@@ -1,0 +1,29 @@
+# Rust build artifacts
+/target/
+**/target/
+**/*.rs.bk
+
+# Nested lockfiles (root Cargo.lock is authoritative)
+crates/*/Cargo.lock
+
+# Logs
+*.log
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local environment / debug
+.env
+.env.*
+!.env.example
+*.pdb
+perf.data
+perf.data.old
