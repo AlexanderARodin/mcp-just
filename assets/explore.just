@@ -36,14 +36,14 @@ _check_dir dir:
 # Structure & Discovery
 # ------------------------------------------------------------------------------
 
-# List directory structure up to given depth (default: 2, clamped to 4)
+# List directory structure (max depth 4): tree [dir=.] [depth=2]
 tree dir="." depth="2": (_check_dir dir) (_num depth)
     D={{depth}}; [ "$D" -gt 4 ] && D=4; \
     find {{quote(dir)}} -maxdepth "$D" \
         -not -path '*/.git*' -not -path '*/target*' -not -path '*/node_modules*' \
         | sort | head -n 120
 
-# Find files by glob pattern (e.g. "*.rs" or "*config*")
+# Find files by glob pattern: find <pattern> [dir=.] (e.g. "*.rs")
 find pattern dir=".": (_check_dir dir)
     OUT=$(find {{quote(dir)}} -type f -name {{quote(pattern)}} \
         -not -path '*/.git*' -not -path '*/target*' -not -path '*/node_modules*' \
@@ -54,7 +54,7 @@ find pattern dir=".": (_check_dir dir)
 # Search & Reading
 # ------------------------------------------------------------------------------
 
-# Search regex or text pattern across workspace files
+# Search regex or text pattern across workspace files: grep <pattern> [dir=.]
 grep pattern dir=".": (_check_dir dir)
     if command -v rg >/dev/null 2>&1; then \
         OUT=$(rg -n --max-count 5 --max-filesize 256K \
@@ -68,14 +68,14 @@ grep pattern dir=".": (_check_dir dir)
     [ -n "$OUT" ] && printf '%s\n' "$OUT" || echo "(no matches)"
 
 
-# Read file lines from start_line (default: 1) up to max_lines (default: 120)
+# Read file lines: read <file> [start_line=1] [max_lines=120]
 read file start_line="1" max_lines="120": (_deny_secret file) (_num start_line) (_num max_lines)
     if [ ! -f {{quote(file)}} ]; then echo "Error: file not found" >&2; exit 1; fi; \
     START={{start_line}}; COUNT={{max_lines}}; \
     END=$(( START + COUNT - 1 )); \
     nl -ba {{quote(file)}} | sed -n "${START},${END}p"
 
-# Read the last N lines of a file (useful for logs)
+# Read the last N lines of a file (useful for logs): tail <file> [lines=80]
 tail file lines="80": (_deny_secret file) (_num lines)
     if [ ! -f {{quote(file)}} ]; then echo "Error: file not found" >&2; exit 1; fi; \
     tail -n {{quote(lines)}} {{quote(file)}}
@@ -85,7 +85,7 @@ tail file lines="80": (_deny_secret file) (_num lines)
 # Git Inspection
 # ------------------------------------------------------------------------------
 
-# Show short git status and diff stat
+# Show short git status and diff stat: git-status [dir=.]
 git-status dir=".": (_check_dir dir)
     git -C {{quote(dir)}} status -sb; \
     echo "---"; \

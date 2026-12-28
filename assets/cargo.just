@@ -13,23 +13,23 @@ set quiet := true
 # Checks (read-only: never rewrite sources or lockfiles)
 # ------------------------------------------------------------------------------
 
-# Check that all crates and targets compile
+# Type-check workspace and all targets (read-only): cargo check --workspace --all-targets
 check:
     cargo check --workspace --all-targets
 
-# Check formatting without rewriting files
+# Check formatting without rewriting files: cargo fmt --all -- --check
 fmt-check:
     cargo fmt --all -- --check
 
-# Run lints and fail on any warning
+# Lint workspace and all targets, fail on warnings: cargo clippy --workspace --all-targets -- -D warnings
 clippy:
     cargo clippy --workspace --all-targets -- -D warnings
 
-# Run the test suite
+# Run the workspace test suite: cargo test --workspace
 test:
     cargo test --workspace
 
-# Run all checks above in order
+# Run checks in order: fmt-check, clippy, test
 verify: fmt-check clippy test
     echo "all checks passed"
 
@@ -37,10 +37,10 @@ verify: fmt-check clippy test
 # Preparation (build artifacts only; never modifies sources)
 # ------------------------------------------------------------------------------
 
-# Build the workspace in debug mode
+# Build workspace (debug artifacts, read-only): cargo build --workspace
 build:
     cargo build --workspace
 
-# Build the optimized release binary
+# Build the optimized release binary: cargo build --release (target/release)
 release:
     cargo build --release
