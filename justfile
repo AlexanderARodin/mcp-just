@@ -8,18 +8,8 @@
 
 # # # # # # # # # # # # # # # # # # # # #
 
-@check-it: test1 test2
-
-@test1:
-	echo '1'
-	cargo run -- \
-		--debug \
-		--justfile crates/just-runner/assets/demo-tools.just
-@test2:
-	echo '1'
-	cargo run -- \
-		--debug \
-		--justfile 'jj.ff'
+@allin-tests:
+	cargo test --workspace
 
 
 

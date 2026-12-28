@@ -35,6 +35,8 @@ Options (translated into `mcp_just_core::Config` in `main`):
 
 Logs go to `<binary-dir>/<binary-stem>.log`, never stdout. Stdout carries only MCP messages.
 
+`cargo build --release` produces a stripped binary of roughly 0.8 MB (LTO, single codegen unit, `strip = true` via `[profile.release]`).
+
 ## Deploying a justfile with an MCP host
 
 The server exposes whatever justfile you point it at — `assets/explore.just` below, or your own. Three things to know:
