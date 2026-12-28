@@ -67,7 +67,7 @@ fn log_paths(justfile: Option<&std::path::Path>) {
             )
         }
     };
-    info!("{text}");
+    debug!("{text}");
 }
 
 //  //  //  //  //  //  //  //
