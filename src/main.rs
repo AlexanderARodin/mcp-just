@@ -62,7 +62,7 @@ fn log_paths(justfile: Option<&std::path::Path>) {
                 .map(|p| p.display().to_string())
                 .unwrap_or_else(|| ".".to_string());
             format!(
-                "startup paths:\n  cwd (project): {cwd_text}\n  justfile (given): {}\n  justfile (resolved): {resolved}\n  justfile dir: {dir} (recipe cwd unless justfile sets `set no-cd := true`)",
+                "startup paths:\n  cwd (project): {cwd_text}\n  justfile (given): {}\n  justfile (resolved): {resolved}\n  justfile dir: {dir} (where the justfile lives; recipes run in cwd via `--working-directory`)",
                 given.display()
             )
         }

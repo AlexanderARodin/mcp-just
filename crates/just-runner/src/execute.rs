@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::path::Path;
 use std::process::Command;
 
@@ -28,7 +29,11 @@ impl RunOutput {
 /// Err means `just` could not be started or waited for; recipe failures are
 /// normal results with `is_error: true`.
 pub fn run(justfile: &Path, recipe: &str, args: &[&str]) -> Result<RunOutput, Error> {
-    let argv = build_argv(justfile, recipe, args);
+    // Run recipes in the caller's cwd (the MCP host's project), not in the
+    // justfile's directory. `set no-cd := true` in a justfile resolves to the
+    // same cwd, so both agree.
+    let working_dir = std::env::current_dir()?;
+    let argv = build_argv(justfile, &working_dir, recipe, args);
     log::debug!("exec: just {argv:?}");
     let output = Command::new("just").args(&argv).output()?;
 
@@ -49,14 +54,17 @@ pub fn run(justfile: &Path, recipe: &str, args: &[&str]) -> Result<RunOutput, Er
 }
 
 /// Build the argv for `just` from a recipe name and positional values.
-fn build_argv(justfile: &Path, recipe: &str, args: &[&str]) -> Vec<String> {
+/// Paths stay `OsString` so non-UTF-8 paths survive unchanged.
+fn build_argv(justfile: &Path, working_dir: &Path, recipe: &str, args: &[&str]) -> Vec<OsString> {
     let mut argv = vec![
-        "-f".to_string(),
-        justfile.display().to_string(),
-        "--".to_string(),
-        recipe.to_string(),
+        OsString::from("--working-directory"),
+        working_dir.as_os_str().to_os_string(),
+        OsString::from("-f"),
+        justfile.as_os_str().to_os_string(),
+        OsString::from("--"),
+        OsString::from(recipe),
     ];
-    argv.extend(args.iter().map(|a| a.to_string()));
+    argv.extend(args.iter().map(OsString::from));
     argv
 }
 
@@ -67,11 +75,57 @@ mod tests {
 
     #[test]
     fn build_argv_uses_positional_values() {
-        let argv = build_argv(Path::new("/tmp/demo.just"), "demo-arg", &["bob", "-x"]);
+        let argv = build_argv(
+            Path::new("/tmp/demo.just"),
+            Path::new("/tmp/project"),
+            "demo-arg",
+            &["bob", "-x"],
+        );
         assert_eq!(
             argv,
-            vec!["-f", "/tmp/demo.just", "--", "demo-arg", "bob", "-x"]
+            vec![
+                "--working-directory",
+                "/tmp/project",
+                "-f",
+                "/tmp/demo.just",
+                "--",
+                "demo-arg",
+                "bob",
+                "-x"
+            ]
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn build_argv_preserves_non_utf8_paths() {
+        use std::os::unix::ffi::OsStrExt;
+
+        let justfile = Path::new(std::ffi::OsStr::from_bytes(b"/tmp/x\xff.just"));
+        let argv = build_argv(justfile, Path::new("/tmp/project"), "r", &[]);
+        assert_eq!(argv[3].as_os_str().as_bytes(), b"/tmp/x\xff.just");
+    }
+
+    #[test]
+    fn run_uses_process_cwd_for_recipes() {
+        let cwd = std::env::current_dir().unwrap();
+        let dir = std::env::temp_dir();
+        let plain = dir.join(format!("just-runner-pwd-{}.just", std::process::id()));
+        let no_cd = dir.join(format!("just-runner-pwd-nocd-{}.just", std::process::id()));
+        std::fs::write(&plain, "show:\n\t@pwd\n").unwrap();
+        std::fs::write(&no_cd, "set no-cd := true\nshow:\n\t@pwd\n").unwrap();
+
+        let out = run(&plain, "show", &[]).unwrap();
+        assert!(!out.is_error, "stderr: {}", out.stderr);
+        assert_eq!(out.stdout.trim(), cwd.display().to_string());
+
+        // `no-cd` forces invocation cwd, which is the same directory.
+        let out = run(&no_cd, "show", &[]).unwrap();
+        assert!(!out.is_error, "stderr: {}", out.stderr);
+        assert_eq!(out.stdout.trim(), cwd.display().to_string());
+
+        let _ = std::fs::remove_file(&plain);
+        let _ = std::fs::remove_file(&no_cd);
     }
 
     fn demo_path() -> &'static Path {

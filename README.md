@@ -20,7 +20,7 @@ For production use, prefer maintained, fuller implementations: [`rmcp`](https://
 ## Requirements
 
 - Rust (edition 2024)
-- `just` on `PATH` (used both to list recipes and to run them); **>= 1.51** if your justfile uses `set no-cd := true` (tested with 1.60.0)
+- `just` on `PATH` (used both to list recipes and to run them; tested with 1.60.0)
 
 ## Usage
 
@@ -44,7 +44,7 @@ The server exposes whatever justfile you point it at — `assets/explore.just` b
   ```jsonc
   ["/path/to/mcp-just", "--justfile", "/path/to/my-tools.just"]
   ```
-- **Prefer `set no-cd := true` in your justfile** (needs `just` >= 1.51). Then recipes run in the server's cwd, i.e. the project being worked on. Without it, `just` cds into the justfile's own directory, so tools would inspect wherever the justfile was installed instead. (`assets/explore.just` sets it; keep it.)
+- **Recipes run in the server's cwd** (i.e. the host's project): the server passes `--working-directory <cwd>` to `just`, so it does not matter where the justfile lives. You don't need `set no-cd := true`; if your justfile sets it, `just` resolves recipes to the same process cwd anyway.
 - **The justfile name becomes part of the server name.** The host sees `mcp-just [<justfile-stem>]` (e.g. `mcp-just [explore]`), so several servers from one binary stay distinguishable — name your justfile copies accordingly.
 
 ### assets/explore.just
@@ -53,14 +53,14 @@ Read-only exploration toolkit intended for small LLMs: `tree`, `find`, `grep`, `
 
 ### assets/cargo.just
 
-Non-destructive Cargo checks and builds: `check`, `fmt-check` (never rewrites files), `clippy`, `test`, `verify` (all checks in order), `build`, `release`. Served as `mcp-just [cargo]`; runs against the host's project cwd thanks to `set no-cd := true`.
+Non-destructive Cargo checks and builds: `check`, `fmt-check` (never rewrites files), `clippy`, `test`, `verify` (all checks in order), `build`, `release`. Served as `mcp-just [cargo]`; runs against the host's project cwd via `--working-directory` passed by the server.
 
 ## How it works
 
 - The server is stateless: every request re-reads the justfile, so edits are live immediately (one extra `just` process per request).
 - Recipes are discovered with `just --list`; private recipes are hidden by `just` itself.
 - Each recipe becomes a tool with a single optional `args` input: an array of strings passed verbatim to `just`.
-- `tools/call` runs the recipe as `just -f <file> -- <recipe> <args...>`; `just` validates arity and applies defaults.
+- `tools/call` runs the recipe as `just --working-directory <cwd> -f <file> -- <recipe> <args...>`; `just` validates arity and applies defaults.
 - Recipe failures are returned as tool results with `isError: true`; invalid requests return JSON-RPC errors.
 
 ## Example

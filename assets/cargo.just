@@ -1,6 +1,5 @@
-# MUST stay true when deployed with the MCP server: recipes then run in the
-# server's cwd (= the MCP host's project), not in this file's directory.
-set no-cd := true
+# The MCP server passes `--working-directory <cwd>`, so recipes run in the
+# host's project directory, not in this file's directory. No `no-cd` needed.
 
 # ==============================================================================
 # cargo.just - Non-destructive Cargo checks/preparation for small LLMs
