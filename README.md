@@ -43,7 +43,7 @@ The server exposes whatever justfile you point it at — `assets/explore.just` b
   ```jsonc
   ["/path/to/mcp-just", "--justfile", "/path/to/my-tools.just"]
   ```
-- **Prefer `set no-cd := true` in your justfile** (needs just >= 1.51). Then recipes run in the server's cwd, i.e. the project being worked on. Without it, `just` cds into the justfile's own directory, so tools would inspect wherever the justfile was installed instead. (`assets/explore.just` sets it; keep it.)
+- **Prefer `set no-cd := true` in your justfile** (needs `just` >= 1.51). Then recipes run in the server's cwd, i.e. the project being worked on. Without it, `just` cds into the justfile's own directory, so tools would inspect wherever the justfile was installed instead. (`assets/explore.just` sets it; keep it.)
 - **The justfile name becomes part of the server name.** The host sees `mcp-just [<justfile-stem>]` (e.g. `mcp-just [explore]`), so several servers from one binary stay distinguishable — name your justfile copies accordingly.
 
 ### assets/explore.just
