@@ -26,7 +26,7 @@
 - Write all code, doc-comments, and comments in English; comments explain intent, keep them short.
 - Never write anything but MCP protocol messages to stdout; use `log` (debug/info/warn/error) for diagnostics.
 - Keep it stateless: every request re-reads the justfile (`just --list`); no caching.
-- Recipes run in the caller's cwd: pass `--working-directory <cwd>` and `-f <justfile> -- <recipe> <args...>` to `just`.
+- Recipes run in the caller's cwd or the `--working-directory <DIR>` override: pass it to `just` as `--working-directory` along with `-f <justfile> -- <recipe> <args...>`.
 - Recipe failures are normal tool results (`is_error: true`); invalid requests are JSON-RPC errors (see `RunOutput`, `just_runner::Error`).
 - Tests use the bundled demo justfile via `env!("CARGO_MANIFEST_DIR")`; run `cargo test --workspace`.
 

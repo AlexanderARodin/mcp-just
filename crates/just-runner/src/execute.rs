@@ -139,10 +139,7 @@ mod tests {
     #[test]
     fn build_argv_omits_working_directory_when_none() {
         let argv = build_argv(Path::new("/tmp/demo.just"), None, "demo-arg", &["bob"]);
-        assert_eq!(
-            argv,
-            vec!["-f", "/tmp/demo.just", "--", "demo-arg", "bob"]
-        );
+        assert_eq!(argv, vec!["-f", "/tmp/demo.just", "--", "demo-arg", "bob"]);
     }
 
     fn demo_path() -> &'static Path {

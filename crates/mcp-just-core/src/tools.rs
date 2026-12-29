@@ -66,8 +66,13 @@ pub fn call(req: &Value, cfg: &Config) -> Result<Value, CallError> {
     let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
 
     log::debug!("call tool: {} {:?}", recipe.name, args);
-    let out = just_runner::run(path, &recipe.name, &arg_refs)
-        .map_err(|e| (code::INTERNAL_ERROR, e.to_string()))?;
+    let out = just_runner::run(
+        path,
+        Some(cfg.working_directory.as_path()),
+        &recipe.name,
+        &arg_refs,
+    )
+    .map_err(|e| (code::INTERNAL_ERROR, e.to_string()))?;
 
     Ok(json!({
         "content": [{ "type": "text", "text": out.text() }],

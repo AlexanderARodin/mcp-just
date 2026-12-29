@@ -16,21 +16,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         lg.set_file_mode(log_path())?;
     }
 
-    log_paths(cli.justfile.as_deref());
-
     // Resolve where recipes will run: explicit flag, otherwise the server's cwd.
-    let working_directory = match &cli.working_directory {
-        Some(dir) => dir.clone(),
+    let working_directory = match cli.working_directory.as_deref() {
+        Some(dir) => dir.to_path_buf(),
         None => std::env::current_dir()?,
     };
-    debug!("working directory: {}", working_directory.display());
+    log_paths(cli.justfile.as_deref(), &working_directory);
 
     info!("\n.\n----->\n############");
     {
         // Cli -> mcp_just_core::Config: plain copy for now (we will improve it later).
         let cfg = mcp_just_core::Config {
             justfile: cli.justfile.clone(),
-            working_directory: working_directory.clone(),
+            working_directory,
         };
         mcp_just_core::run(&cfg)?;
     }
@@ -41,15 +39,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 //  //  //  //  //  //  //  //
 /// One startup log block showing every directory that can affect justfile lookup
 /// and recipe execution. Log-only: the configured path is never rewritten.
-fn log_paths(justfile: Option<&std::path::Path>) {
+fn log_paths(justfile: Option<&std::path::Path>, working_directory: &std::path::Path) {
     let cwd = std::env::current_dir();
     let cwd_text = cwd
         .as_deref()
         .map(|p| p.display().to_string())
         .unwrap_or_else(|e| format!("<unavailable: {e}>"));
+    let project_text = working_directory.display();
     let text = match justfile {
         None => format!(
-            "startup paths:\n  cwd (project): {cwd_text}\n  justfile: <none> (serving zero tools)"
+            "startup paths:\n  cwd: {cwd_text}\n  recipes run in: {project_text}\n  justfile: <none> (serving zero tools)"
         ),
         Some(given) => {
             let joined = if given.is_absolute() {
@@ -67,7 +66,7 @@ fn log_paths(justfile: Option<&std::path::Path>) {
                 .map(|p| p.display().to_string())
                 .unwrap_or_else(|| ".".to_string());
             format!(
-                "startup paths:\n  cwd (project): {cwd_text}\n  justfile (given): {}\n  justfile (resolved): {resolved}\n  justfile dir: {dir} (where the justfile lives; recipes run in cwd via `--working-directory`)",
+                "startup paths:\n  cwd: {cwd_text}\n  recipes run in: {project_text}\n  justfile (given): {}\n  justfile (resolved): {resolved}\n  justfile dir: {dir} (where the justfile lives)",
                 given.display()
             )
         }

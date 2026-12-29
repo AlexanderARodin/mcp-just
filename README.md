@@ -32,6 +32,7 @@ cargo run -- --justfile crates/just-runner/assets/demo-tools.just
 Options (translated into `mcp_just_core::Config` in `main`):
 
 - `--justfile <PATH>` — justfile to expose (relative paths resolve against cwd); optional — without it the server starts with zero tools, reports `mcp-just [none]`, and `initialize` tells the host that no justfile is attached
+- `--working-directory <DIR>` — directory where recipes run (optional; defaults to the server's cwd, i.e. the host's project)
 - `--debug` — also log to stderr (otherwise file only)
 - `--help` / `--version`
 
@@ -45,7 +46,7 @@ The server exposes whatever justfile you point it at — `assets/explore.just` b
   ```jsonc
   ["/path/to/mcp-just", "--justfile", "/path/to/my-tools.just"]
   ```
-- **Recipes run in the server's cwd** (i.e. the host's project): the server passes `--working-directory <cwd>` to `just`, so it does not matter where the justfile lives. You don't need `set no-cd := true`; if your justfile sets it, `just` resolves recipes to the same process cwd anyway.
+- **Recipes run in the server's cwd** (i.e. the host's project) unless `--working-directory <DIR>` is given: the server passes that directory to `just` as `--working-directory`, so it does not matter where the justfile lives. You don't need `set no-cd := true`; if your justfile sets it, `just` resolves recipes to the same process cwd anyway.
 - **The justfile name becomes part of the server name.** The host sees `mcp-just [<justfile-stem>]` (e.g. `mcp-just [explore]`), so several servers from one binary stay distinguishable — name your justfile copies accordingly.
 
 ### assets/explore.just
@@ -65,7 +66,7 @@ Non-destructive Cargo checks and builds: `check`, `fmt-check` (never rewrites fi
 - The server is stateless: every request re-reads the justfile, so edits are live immediately (one extra `just` process per request).
 - Recipes are discovered with `just --list`; private recipes are hidden by `just` itself.
 - Each recipe becomes a tool with a single optional `args` input: an array of strings passed verbatim to `just`.
-- `tools/call` runs the recipe as `just --working-directory <cwd> -f <file> -- <recipe> <args...>`; `just` validates arity and applies defaults.
+- `tools/call` runs the recipe as `just --working-directory <dir> -f <file> -- <recipe> <args...>`; `<dir>` is `--working-directory` or the server's cwd, and `just` validates arity and applies defaults.
 - Recipe failures are returned as tool results with `isError: true`; invalid requests return JSON-RPC errors.
 
 ## Example

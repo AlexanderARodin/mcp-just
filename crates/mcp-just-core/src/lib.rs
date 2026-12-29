@@ -182,6 +182,29 @@ mod tests {
     }
 
     #[test]
+    fn tools_call_uses_configured_working_directory() {
+        let dir = std::env::temp_dir().join(format!("mcp-wd-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("wd.just");
+        std::fs::write(&path, "# Show cwd\nshow:\n\t@pwd\n").unwrap();
+        let cfg = Config {
+            justfile: Some(path),
+            working_directory: dir.clone(),
+        };
+        let req = json!({
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": { "name": "show", "arguments": {} }
+        });
+        let r = handle(&req, &info(), &cfg).unwrap();
+        assert_eq!(r["result"]["isError"], json!(false));
+        assert_eq!(
+            r["result"]["content"][0]["text"].as_str().unwrap().trim(),
+            dir.display().to_string()
+        );
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn tools_call_passes_args() {
         let req = json!({
             "jsonrpc": "2.0", "id": 1, "method": "tools/call",
