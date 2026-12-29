@@ -12,4 +12,6 @@ pub struct Config {
     /// Justfile whose recipes are exposed as tools. `None` = start without
     /// one: valid server, zero tools. A *bad* path is still an error.
     pub justfile: Option<PathBuf>,
+    /// Directory where recipes run, passed to `just` as `--working-directory`.
+    pub working_directory: PathBuf,
 }

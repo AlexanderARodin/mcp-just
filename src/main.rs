@@ -30,6 +30,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Cli -> mcp_just_core::Config: plain copy for now (we will improve it later).
         let cfg = mcp_just_core::Config {
             justfile: cli.justfile.clone(),
+            working_directory: working_directory.clone(),
         };
         mcp_just_core::run(&cfg)?;
     }
