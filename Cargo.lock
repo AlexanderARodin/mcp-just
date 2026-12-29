@@ -180,8 +180,8 @@ dependencies = [
 
 [[package]]
 name = "raalog"
-version = "0.1.0"
-source = "git+https://github.com/AlexanderARodin/raalog.git?branch=main#fd2bd7e6b949f698b60e38a7c46271bbd0cd2f9b"
+version = "0.2.0"
+source = "git+https://github.com/AlexanderARodin/raalog.git?branch=main#a7e50f0ea52b2c018d82de282bad4fe7c1774353"
 dependencies = [
  "log",
 ]
