@@ -8,9 +8,6 @@ use std::result::Result;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let lg = log_init()?;
 
-    // temporary: prove log_path() resolves where expected
-    info!("log file: {}", log_path().display());
-
     let cli = cli::CliArgs::parse();
 
     if cli.debug {
