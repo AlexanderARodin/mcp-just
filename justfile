@@ -23,7 +23,7 @@ user := `id -un`
 
 # Full sync with remote repo
 @sync: _pre_sync commitall _pull _push
-	echo '<-- (\{\{recipe_name()\}\})'
+	echo '<-- ({{recipe_name()}})'
 @_pre_sync:
 	echo '--> (sync)'
 
