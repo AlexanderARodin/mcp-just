@@ -14,9 +14,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = cli::CliArgs::parse();
 
     if cli.debug {
-        lg.set_file_and_stderr_mode(&log_path())?;
+        lg.set_file_and_stderr_mode(log_path())?;
     } else {
-        lg.set_file_mode(&log_path())?;
+        lg.set_file_mode(log_path())?;
     }
 
     log_paths(cli.justfile.as_deref());

@@ -1,5 +1,3 @@
-# TODO: upgrade version
-#set no-cd := true
 
 # # # # # # # # # # # # # # # # # # # # #
 # print targets list
@@ -25,8 +23,7 @@ user := `id -un`
 
 # Full sync with remote repo
 @sync: _pre_sync commitall _pull _push
-	# TODO: upgrade version
-	#echo '<-- (\{\{recipe_name()\}\})'
+	echo '<-- (\{\{recipe_name()\}\})'
 @_pre_sync:
 	echo '--> (sync)'
 
