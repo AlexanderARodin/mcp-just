@@ -64,7 +64,7 @@ Non-destructive Cargo checks and builds: `check`, `fmt-check` (never rewrites fi
 ## How it works
 
 - The server is stateless: every request re-reads the justfile, so edits are live immediately (one extra `just` process per request).
-- Recipes are discovered with `just --list`; private recipes are hidden by `just` itself.
+- Recipes are discovered with `just --list`; private recipes are hidden by `just` itself. Note: listing does not pass `--working-directory` yet, so prefer an absolute `--justfile` when using that override.
 - Each recipe becomes a tool with a single optional `args` input: an array of strings passed verbatim to `just`.
 - `tools/call` runs the recipe as `just --working-directory <dir> -f <file> -- <recipe> <args...>`; `<dir>` is `--working-directory` or the server's cwd, and `just` validates arity and applies defaults.
 - Recipe failures are returned as tool results with `isError: true`; invalid requests return JSON-RPC errors.
