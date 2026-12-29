@@ -16,7 +16,7 @@ For production use, prefer maintained, fuller implementations: [`rmcp`](https://
 - `crates/just-runner/assets/demo-tools.just` — tiny example justfile used by tests and examples
 - `assets/explore.just` — read-only project exploration toolkit
 - `assets/cargo.just` — non-destructive Cargo checks and builds
-- `assets/websearch.just` — keyless web search via DuckDuckGo (needs `python3`, stdlib only)
+- `assets/websearch.wip.just` — experimental, not ready for use (see TODO below)
 
 ## Requirements
 
@@ -56,9 +56,9 @@ Read-only exploration toolkit intended for small LLMs: `tree`, `find`, `grep`, `
 
 Non-destructive Cargo checks and builds: `check`, `fmt-check` (never rewrites files), `clippy`, `test`, `verify` (all checks in order), `build`, `release`. Served as `mcp-just [cargo]`; runs against the host's project cwd via `--working-directory` passed by the server.
 
-### assets/websearch.just
+## TODO
 
-Keyless web search: `search <query> [max_results=8]` queries DuckDuckGo's HTML endpoint and prints numbered title, URL and snippet lines. Implemented as a self-contained `python3` shebang recipe (stdlib only; `set positional-arguments` passes the query as argv, never through a shell), so it needs `python3` and network access but no API key. DuckDuckGo has no official search API; if it returns a bot-challenge page the recipe fails with a clear rate-limit error rather than empty results.
+- `assets/websearch.wip.just` — draft keyless DuckDuckGo search recipe; blocked by DDG bot challenges, not ready for use.
 
 ## How it works
 

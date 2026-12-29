@@ -8,7 +8,8 @@
 - `crates/mcp-just-core/` — MCP server (`server`, `rpc`, `tools`, `info`, `config`); stdout is protocol-only, logs go through `log` to stderr/file
 - `crates/just-runner/` — minimal wrapper around the `just` command (`recipes`, `run`); requires `just` on `PATH`
 - `crates/just-runner/assets/demo-tools.just` — demo justfile used by tests and examples
-- `assets/explore.just`, `assets/cargo.just`, `assets/websearch.just` — read-only exploration / non-destructive Cargo / keyless DuckDuckGo web search (python3 shebang recipe) tool justfiles served via mcp-just
+- `assets/explore.just`, `assets/cargo.just` — read-only exploration / non-destructive Cargo tool justfiles served via mcp-just
+- `assets/websearch.wip.just` — WIP DuckDuckGo search draft, not ready for use
 - `README.md` — usage and architecture details
 
 ## Tools

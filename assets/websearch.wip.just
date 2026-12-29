@@ -1,6 +1,6 @@
 # ==============================================================================
-# websearch.just - Keyless web search via DuckDuckGo's HTML endpoint
-# Requires only `python3` (stdlib) and network access; no API key, no curl.
+# websearch.wip.just - WIP keyless web search via DuckDuckGo's HTML endpoint
+# Not ready for use: DDG bot challenges make it unreliable. Needs `python3` + network.
 # ==============================================================================
 
 set quiet := true
@@ -97,7 +97,7 @@ search q n="8":
             with urllib.request.urlopen(req, timeout=20) as resp:
                 body = resp.read().decode("utf-8", errors="replace")
         except urllib.error.HTTPError as e:
-            # DDG answers abusive traffic with 202/403 challenge pages.
+            # HTTP errors (403/429/5xx) usually mean rate limiting or a block.
             print(f"web search failed: HTTP {e.code} from DuckDuckGo", file=sys.stderr)
             return 1
         except (urllib.error.URLError, TimeoutError) as e:
