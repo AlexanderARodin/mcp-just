@@ -18,6 +18,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     log_paths(cli.justfile.as_deref());
 
+    // Resolve where recipes will run: explicit flag, otherwise the server's cwd.
+    let working_directory = match &cli.working_directory {
+        Some(dir) => dir.clone(),
+        None => std::env::current_dir()?,
+    };
+    debug!("working directory: {}", working_directory.display());
+
     info!("\n.\n----->\n############");
     {
         // Cli -> mcp_just_core::Config: plain copy for now (we will improve it later).
