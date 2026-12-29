@@ -11,7 +11,7 @@
 //! let path = Path::new("Justfile");
 //! let recipes = just_runner::recipes(path).unwrap();
 //! if let Some(recipe) = recipes.first() {
-//!     let out = just_runner::run(path, &recipe.name, &[]).unwrap();
+//!     let out = just_runner::run(path, None, &recipe.name, &[]).unwrap();
 //!     println!("{} (error: {})", out.text(), out.is_error);
 //! }
 //! ```

@@ -28,12 +28,13 @@ impl RunOutput {
 /// Run a recipe with `just` and return its output.
 /// Err means `just` could not be started or waited for; recipe failures are
 /// normal results with `is_error: true`.
-pub fn run(justfile: &Path, recipe: &str, args: &[&str]) -> Result<RunOutput, Error> {
-    // Run recipes in the caller's cwd (the MCP host's project), not in the
-    // justfile's directory. `set no-cd := true` in a justfile resolves to the
-    // same cwd, so both agree.
-    let working_dir = std::env::current_dir()?;
-    let argv = build_argv(justfile, &working_dir, recipe, args);
+pub fn run(
+    justfile: &Path,
+    working_directory: Option<&Path>,
+    recipe: &str,
+    args: &[&str],
+) -> Result<RunOutput, Error> {
+    let argv = build_argv(justfile, working_directory, recipe, args);
     log::debug!("exec: just {argv:?}");
     let output = Command::new("just").args(&argv).output()?;
 
@@ -55,15 +56,21 @@ pub fn run(justfile: &Path, recipe: &str, args: &[&str]) -> Result<RunOutput, Er
 
 /// Build the argv for `just` from a recipe name and positional values.
 /// Paths stay `OsString` so non-UTF-8 paths survive unchanged.
-fn build_argv(justfile: &Path, working_dir: &Path, recipe: &str, args: &[&str]) -> Vec<OsString> {
-    let mut argv = vec![
-        OsString::from("--working-directory"),
-        working_dir.as_os_str().to_os_string(),
-        OsString::from("-f"),
-        justfile.as_os_str().to_os_string(),
-        OsString::from("--"),
-        OsString::from(recipe),
-    ];
+fn build_argv(
+    justfile: &Path,
+    working_directory: Option<&Path>,
+    recipe: &str,
+    args: &[&str],
+) -> Vec<OsString> {
+    let mut argv = Vec::new();
+    if let Some(dir) = working_directory {
+        argv.push(OsString::from("--working-directory"));
+        argv.push(dir.as_os_str().to_os_string());
+    }
+    argv.push(OsString::from("-f"));
+    argv.push(justfile.as_os_str().to_os_string());
+    argv.push(OsString::from("--"));
+    argv.push(OsString::from(recipe));
     argv.extend(args.iter().map(OsString::from));
     argv
 }
@@ -77,7 +84,7 @@ mod tests {
     fn build_argv_uses_positional_values() {
         let argv = build_argv(
             Path::new("/tmp/demo.just"),
-            Path::new("/tmp/project"),
+            Some(Path::new("/tmp/project")),
             "demo-arg",
             &["bob", "-x"],
         );
@@ -102,12 +109,12 @@ mod tests {
         use std::os::unix::ffi::OsStrExt;
 
         let justfile = Path::new(std::ffi::OsStr::from_bytes(b"/tmp/x\xff.just"));
-        let argv = build_argv(justfile, Path::new("/tmp/project"), "r", &[]);
+        let argv = build_argv(justfile, Some(Path::new("/tmp/project")), "r", &[]);
         assert_eq!(argv[3].as_os_str().as_bytes(), b"/tmp/x\xff.just");
     }
 
     #[test]
-    fn run_uses_process_cwd_for_recipes() {
+    fn run_without_working_dir_uses_just_default() {
         let cwd = std::env::current_dir().unwrap();
         let dir = std::env::temp_dir();
         let plain = dir.join(format!("just-runner-pwd-{}.just", std::process::id()));
@@ -115,17 +122,27 @@ mod tests {
         std::fs::write(&plain, "show:\n\t@pwd\n").unwrap();
         std::fs::write(&no_cd, "set no-cd := true\nshow:\n\t@pwd\n").unwrap();
 
-        let out = run(&plain, "show", &[]).unwrap();
+        // No `--working-directory`: just defaults to the justfile's directory.
+        let out = run(&plain, None, "show", &[]).unwrap();
         assert!(!out.is_error, "stderr: {}", out.stderr);
-        assert_eq!(out.stdout.trim(), cwd.display().to_string());
+        assert_eq!(out.stdout.trim(), dir.display().to_string());
 
-        // `no-cd` forces invocation cwd, which is the same directory.
-        let out = run(&no_cd, "show", &[]).unwrap();
+        // `no-cd` keeps the invocation cwd.
+        let out = run(&no_cd, None, "show", &[]).unwrap();
         assert!(!out.is_error, "stderr: {}", out.stderr);
         assert_eq!(out.stdout.trim(), cwd.display().to_string());
 
         let _ = std::fs::remove_file(&plain);
         let _ = std::fs::remove_file(&no_cd);
+    }
+
+    #[test]
+    fn build_argv_omits_working_directory_when_none() {
+        let argv = build_argv(Path::new("/tmp/demo.just"), None, "demo-arg", &["bob"]);
+        assert_eq!(
+            argv,
+            vec!["-f", "/tmp/demo.just", "--", "demo-arg", "bob"]
+        );
     }
 
     fn demo_path() -> &'static Path {
@@ -137,7 +154,7 @@ mod tests {
 
     #[test]
     fn run_executes_recipe() {
-        let out = run(demo_path(), "demo-arg", &["hi there"]).unwrap();
+        let out = run(demo_path(), None, "demo-arg", &["hi there"]).unwrap();
         assert_eq!(out.stdout, "hi there\n");
         assert_eq!(out.stderr, "");
         assert_eq!(out.exit_code, Some(0));
@@ -147,14 +164,14 @@ mod tests {
 
     #[test]
     fn run_passes_variadic_arguments() {
-        let out = run(demo_path(), "demo-variadic", &["a", "b", "c"]).unwrap();
+        let out = run(demo_path(), None, "demo-variadic", &["a", "b", "c"]).unwrap();
         assert_eq!(out.stdout, "a b c\n");
         assert_eq!(out.stderr, "");
         assert_eq!(out.exit_code, Some(0));
         assert!(!out.is_error);
 
         // `*params` accepts zero arguments too
-        let out = run(demo_path(), "demo-variadic", &[]).unwrap();
+        let out = run(demo_path(), None, "demo-variadic", &[]).unwrap();
         assert_eq!(out.stdout, "\n");
         assert!(!out.is_error);
     }
@@ -180,14 +197,14 @@ mod tests {
 
     #[test]
     fn run_uses_default_for_omitted_param() {
-        let out = run(demo_path(), "demo-arg", &[]).unwrap();
+        let out = run(demo_path(), None, "demo-arg", &[]).unwrap();
         assert_eq!(out.stdout, "\n");
         assert!(!out.is_error);
     }
 
     #[test]
     fn run_arity_error_is_is_error() {
-        let out = run(demo_path(), "demo-arg", &["a", "b"]).unwrap();
+        let out = run(demo_path(), None, "demo-arg", &["a", "b"]).unwrap();
         assert!(out.is_error);
         assert_ne!(out.exit_code, Some(0));
         // extra positional words are treated by `just` as additional recipes
@@ -199,18 +216,18 @@ mod tests {
 
     #[test]
     fn run_passes_flag_like_args_literally() {
-        let out = run(demo_path(), "demo-arg", &["--help"]).unwrap();
+        let out = run(demo_path(), None, "demo-arg", &["--help"]).unwrap();
         assert_eq!(out.stdout, "--help\n");
         assert!(!out.is_error);
 
-        let out = run(demo_path(), "demo-arg", &["-f"]).unwrap();
+        let out = run(demo_path(), None, "demo-arg", &["-f"]).unwrap();
         assert_eq!(out.stdout, "-f\n");
         assert!(!out.is_error);
     }
 
     #[test]
     fn run_reports_recipe_failure_as_is_error() {
-        let out = run(demo_path(), "no-such-recipe", &[]).unwrap();
+        let out = run(demo_path(), None, "no-such-recipe", &[]).unwrap();
         assert!(out.is_error);
         assert_ne!(out.exit_code, Some(0));
         assert!(out.stdout.is_empty());

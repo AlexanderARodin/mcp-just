@@ -44,7 +44,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut parts = line.split_whitespace();
                 let recipe = parts.next().unwrap();
                 let args: Vec<&str> = parts.collect();
-                match run(path, recipe, &args) {
+                match run(path, None, recipe, &args) {
                     Ok(out) => {
                         print!("{}", out.stdout);
                         eprint!("{}", out.stderr);
