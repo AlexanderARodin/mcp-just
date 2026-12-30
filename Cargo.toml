@@ -4,13 +4,13 @@ resolver = "3"
 
 [package]
 name = "mcp-just"
-version = "0.4.2"
+version = "0.4.3"
 edition = "2024"
 description = "Small MCP stdio server exposing the recipes of a just justfile as MCP tools"
 license = "MIT"
 
 [dependencies]
-raalog = { git = "https://github.com/AlexanderARodin/raalog.git", rev = "a7e50f0ea52b2c018d82de282bad4fe7c1774353" }
+raalog = { git = "https://github.com/AlexanderARodin/raalog.git", rev = "36fa89b58714eb8c36197621ebc7ee8ad80c1840" }
 clap = { version = "4", features = ["derive"] }
 mcp-just-core = { path = "crates/mcp-just-core" }
 
